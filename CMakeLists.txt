@@ -31,7 +31,9 @@ set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
 link_libraries("-Wl,--disable-new-dtags")
 
 include(CTest)
+add_custom_target(test_execs)
 add_custom_target(check COMMAND CTEST_OUTPUT_ON_FAILURE=TRUE ${CMAKE_CTEST_COMMAND})
+add_dependencies(check test_execs)
 
 find_package(rmn REQUIRED)
 find_package(NetCDF COMPONENTS Fortran REQUIRED)
