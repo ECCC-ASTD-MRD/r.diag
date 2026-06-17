@@ -1,4 +1,3 @@
-
 r.diag: GEM model and analysis Diagnostics Toolkit
 
 An extensive toolkit available to users wanting to manipulate 2D
@@ -105,39 +104,45 @@ An extensive toolkit available to users wanting to manipulate 2D
 
 ** Build dependencies
 
-- CMake 3.12+
+- CMake 3.20+
 - NetCDF
 - librmn
 
 ** Environment
 
-Source the right file depending on the architecture you need from the env directory.
-This will load the specified compiler and define the ECCI_DATA_DIR variable for the test datasets
+Load the right environment, depending on the architecture you need.  This
+will load the specified compiler and its parameters, and set the
+`EC_CMAKE_MODULE_PATH` variable for the `cmake_rpn` modules.
 
-- Example for ppp6/sc6 and icelake specific architecture:
+- Example for ppp7/sc7 and icelake specific architecture:
 
-#+begin_src
-. r.load.dot mrd/rpn/code-tools/latest/env/rhel-8-icelake-64@inteloneapi-2025.1.0
-#+end_src
+```
+. r.load.dot mrd/rpn/code-tools/latest/env/rhel-9-graniterapids-64@inteloneapi-2025.1.0
+```
 
-- Example for generic architecture on ppp6/sc6:
+- Example for generic architecture on ppp7/sc7
 
-#+begin_src
-. r.load.dot mrd/rpn/code-tools/latest/env/rhel-8-amd64-64@inteloneapi-2025.1.0
-#+end_src
+```
+. r.load.dot mrd/rpn/code-tools/latest/env/rhel-9-amd64-64@inteloneapi-2025.1.0
+```
 
-- Example for GNU on any architecture:
+Load latest version of librmn
 
-#+begin_src
-. r.load.dot mrd/rpn/code-tools/latest/env/gnu
-#+end_src
+Load NetCDF and udunits2:
+```
+. r.load.dot main/opt/hdf5-netcdf4/parallel/intelmpi-2025.1.0/alllib/inteloneapi-2025.1.0/01 
+. r.load.dot rpn/libs/masters/udunits2-gnu-11.4.1_2.2.28_rhel-9-amd64-64
+```
+
+Export ECCI_DATA_DIR for tests
+
 
 ** Build and install
 
 #+begin_src
 mkdir build
 cd build
-cmake .. -DCMAKE_INSTALL_PREFIX=${your_choice} -Drmn_ROOT=${librmn_install_path} -DNetCDF_ROOT=${NetCDF_ROOT}
+cmake .. -DCMAKE_INSTALL_PREFIX=${your_choice} -DNetCDF_ROOT=$(dirname $(dirname `which nc-config`))
 make -j 4
 make install
 #+end_src
@@ -147,20 +152,20 @@ is built before running them.
 
 When some tests fail, to get more information, tests can be run using
 =ctest --rerun-failed --verbose [--stop-on-failure]= which will run the tests
-that failed.  The =--
+that failed.
 
 
 * Outside CMC (External users)
 
 ** Build dependencies
 
-- CMake 3.12+
+- CMake 3.20+
 - NetCDF
-- librmn with shared libraries (https://github.com/ECCC-ASTD-MRD/librmn/tree/dev)
+- build and install librmn (https://github.com/ECCC-ASTD-MRD/librmn/tree/master)
 
-Note: =cmake_rpn= is included as a submodule.  Please clone with the
-=--recursive= flag or run =git submodule update --init --recursive= in the
-git repo after having cloned.
+`cmake_rpn` is included as a git submodule.  Please clone with the
+`--recurse --remote-submodules` options, or run `git submodule update --init
+--remote` in the git repo after having cloned.
 
 ** Build and install
 
@@ -168,6 +173,8 @@ git repo after having cloned.
 mkdir build
 cd build
 cmake .. -DCMAKE_INSTALL_PREFIX=${your_choice} -Drmn_ROOT=${librmn_install_path} -DNetCDF_ROOT=${NetCDF_ROOT}
+# or you may have to use:
+cmake .. -DCMAKE_INSTALL_PREFIX=${your_choice} -Drmn_ROOT=${librmn_install_path} -DNetCDF_ROOT=$(dirname $(dirname `which nc-config`))
 make -j 4
 make install
 #+end_src
