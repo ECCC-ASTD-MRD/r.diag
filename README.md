@@ -100,15 +100,15 @@ An extensive toolkit available to users wanting to manipulate 2D
  
  Last revision : June 2019
 
-* At CMC
+# At CMC
 
-** Build dependencies
+## Build dependencies
 
 - CMake 3.20+
 - NetCDF
 - librmn
 
-** Environment
+## Environment
 
 Load the right environment, depending on the architecture you need.  This
 will load the specified compiler and its parameters, and set the
@@ -134,30 +134,30 @@ Load NetCDF and udunits2:
 . r.load.dot rpn/libs/masters/udunits2-gnu-11.4.1_2.2.28_rhel-9-amd64-64
 ```
 
-Export ECCI_DATA_DIR for tests
+- Export ECCI_DATA_DIR for tests
 
 
-** Build and install
+## Build and install
 
-#+begin_src
+```
 mkdir build
 cd build
 cmake .. -DCMAKE_INSTALL_PREFIX=${your_choice} -DNetCDF_ROOT=$(dirname $(dirname `which nc-config`))
 make -j 4
 make install
-#+end_src
+```
 
-Tests can be run by running =make check= which will ensure that everything
+Tests can be run by running `make check` which will ensure that everything
 is built before running them.
 
 When some tests fail, to get more information, tests can be run using
-=ctest --rerun-failed --verbose [--stop-on-failure]= which will run the tests
+`ctest --rerun-failed --verbose [--stop-on-failure]` which will run the tests
 that failed.
 
 
-* Outside CMC (External users)
+# Outside CMC (External users)
 
-** Build dependencies
+## Build dependencies
 
 - CMake 3.20+
 - NetCDF
@@ -167,9 +167,9 @@ that failed.
 `--recurse --remote-submodules` options, or run `git submodule update --init
 --remote` in the git repo after having cloned.
 
-** Build and install
+## Build and install
 
-#+begin_src
+```
 mkdir build
 cd build
 cmake .. -DCMAKE_INSTALL_PREFIX=${your_choice} -Drmn_ROOT=${librmn_install_path} -DNetCDF_ROOT=${NetCDF_ROOT}
@@ -177,4 +177,4 @@ cmake .. -DCMAKE_INSTALL_PREFIX=${your_choice} -Drmn_ROOT=${librmn_install_path}
 cmake .. -DCMAKE_INSTALL_PREFIX=${your_choice} -Drmn_ROOT=${librmn_install_path} -DNetCDF_ROOT=$(dirname $(dirname `which nc-config`))
 make -j 4
 make install
-#+end_src
+```
