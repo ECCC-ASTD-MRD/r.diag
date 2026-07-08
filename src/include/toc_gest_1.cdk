@@ -171,7 +171,7 @@
                   CALL           XIT( VERBEX ,-17)
               END IF
 #             if defined(SET_VKINDC)
-              VKINDC = 'HAUTEUR-HYBRIDE'
+              VKINDC = 'HAUTEURS-HYBRIDE'
 #             endif
 #         endif
           END IF
