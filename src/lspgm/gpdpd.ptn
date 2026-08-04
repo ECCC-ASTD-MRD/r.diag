@@ -106,7 +106,7 @@
 *      21 MORE THAN ONE VERTICAL COORDINATE IN GPHUM
 *      22 WRONG NUMBER OF A,B IN AABB
 *      23 UNRECOGNIZED -DEF ARGUMENT VALUE
-*      24 GEM5 DATA NOT SUPPORTED AT THIS TIME
+*      24 GEM5 MULTI-LEVEL FIELD NOT SUPPORTED AT THIS TIME
 *
 #     endif
 #     if !defined (NO_SOURCE)
@@ -261,6 +261,8 @@
      +            CORR1,CORR2,R,R2,R0,R20,PTOIT,
      +            PTOIT0,AMIN,AMAX,AMEAN, BIGBIN
       REAL(8)     PTOIT8,PREF8, R8,R28,R38,R48, E,C,TD
+      REAL(8),    PARAMETER :: GEM5_PLEV_RATIO =
+     +            EXP( 11.5127378655499D0 - 11.5129254649702D0 )
       INTEGER     I,L,L0,LL,IER,TYPE,NFF,NRECS,NWDS,IO,IUN, NI,NJ,
      +            LEV(MAXLEV),NLEV,NLEV2,MAX1,MAX2,MAX3,LEN1,I0,J0,
      +            LEN2,LEN3,HUM,MAXW,KBUF(HEAD),LBUF(HEAD),IN1,
@@ -453,6 +455,11 @@
           IF (COORD.NE.'PRES' .AND. VKIND.EQ.2) PR(L) = 0.001 * PR(L)
       END DO
 
+      IF (COORD .EQ. 'GEM5' .AND. NLEV .GT. 1) THEN
+          WRITE(6,6024)
+          CALL XIT( VERBEX ,-24 )
+      END IF
+
       IF (PKTYP     /= 'SQ'   .AND.
      +    COORD     /= 'PRES' .AND.
      +    LEV(NLEV) ==  1   ) PR(NLEV) = 1.0
@@ -461,8 +468,9 @@
      +    COORD.NE.'GEM3' .AND. COORD.NE.'GEM4')               THEN
           WRITE(6,6120) PTOIT
       END IF
- 
+
       CALL WRITLEV( PR,NLEV,COORD )
+
 
       CALL CMPLBL( 0,KBUF, 0,LBUF, OK )
 
@@ -490,11 +498,6 @@
      +    MAX1.EQ.0 .OR. MAX2.EQ.0      ) CALL     XIT( VERBEX ,-1 )
 
       WRITE(6,6130) TRIM( COORD )
-
-      IF (COORD == 'GEM5') THEN
-          WRITE(6,6024)
-          CALL XIT( VERBEX ,-24 )
-      END IF
 
       IF (AABB)                                                THEN
 
@@ -540,7 +543,7 @@
           ELSE IF (COORD == 'GEM4')                            THEN
 
               WRITE(6,6120) PTOIT,PREF,R,R2
-              
+
           END IF
 
       ELSE
@@ -768,12 +771,14 @@
 
                   IF (COORD == 'GEM4')                         THEN
                       PRES       = local_pressure(I0,J0,L)
+                  ELSE IF (COORD == 'GEM5' .AND. NLEV == 1)    THEN
+                      PRES       = PS(I) * GEM5_PLEV_RATIO
                   ELSE IF (COORD == 'SIG' )                    THEN
                       PRES       = PTOIT + ETA(L) * ( PS(I) - PTOIT )
                   ELSE IF (COORD /= 'PRES')                    THEN
                       PRES       = A(L) + B(L) * PS(I)
                   END IF
-   
+
                   IF      (SHUM .AND. NOMT.NE.'VT')            THEN
                       Q          = F(I)
                       T          = G(I)
@@ -843,7 +848,7 @@
      +       ' error no.',I5/)
 # include "set_a_b_formats.cdk"
  6023 FORMAT(' Unrecognized -def argument value... ',A/)
- 6024 FORMAT(//' *** GEM5 DATA NOT SUPPORTED AT THIS TIME ***'//)
+ 6024 FORMAT(//' *** GEM5 MULTI-LEVEL FIELD NOT SUPPORTED AT THIS TIME ***'//)
 
  6110 FORMAT(' Using A and B from file aabb.nml'/)
  6120 FORMAT('  p.lid (pa)=',F10.3/:'  p.ref (pa)=',F10.3,
