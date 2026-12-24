@@ -5,141 +5,19 @@ variables:
    ORD_SOUMET_M: "8G"
    ORD_SOUMET_TMPFS: "2G"
 
-stages:
-   - build
-   - test
-   - package
-   - deploy
+.env:
+   build:
+      - echo "No specific environment"
+      - . r.load.dot ${ECCI_PROCESS_SSM}/libs /fs/ssm/eccc/mrd/rpn/udunits2 /fs/ssm/main/opt/hdf5-netcdf4/parallel/intelmpi-2025.1.0/alllib/inteloneapi-2025.1.0/01 
+      - export NetCDF_ROOT=$(dirname $(dirname `which nc-config`))
 
-before_script:
-   - source ~/ci-admin/env/init.sh
-   - export PIPELINE_SUBDIR=${ECCI_SPECIAL_BUILDS_DIR}/precaution/${CI_PROJECT_PATH}/${CI_COMMIT_REF_NAME}/${CI_PIPELINE_ID}
-
-#----- rhel-9-graniterapids-64_inteloneapi-2025.1.0
-
-build:rhel-9-graniterapids-64_inteloneapi-2025.1.0:
    variables:
-      ECCI_ARCH : rhel-9-graniterapids-64_inteloneapi-2025.1.0
-   stage: build
-   tags:
-      - concurrent
-   script:
-      - set +e
-      - . r.load.dot ${ECCI_ENV}/rhel-9-graniterapids-64@inteloneapi-2025.1.0
-      - . r.load.dot ${ECCI_PROCESS_SSM}/libs /fs/ssm/main/opt/hdf5-netcdf4/parallel/intelmpi-2025.1.0/alllib/inteloneapi-2025.1.0/01 /fs/ssm/eccc/mrd/rpn/libs/masters/udunits2-gnu-11.4.1_2.2.28_rhel-9-amd64-64
-      - set -e
-      - mkdir -pv ${PIPELINE_SUBDIR}/build_${ECCI_ARCH}
-      - SRC_DIR=$(pwd)
-      - cd ${PIPELINE_SUBDIR}/build_${ECCI_ARCH}
-      - cmake -DNetCDF_ROOT=$(dirname $(dirname `which nc-config`)) ${SRC_DIR} 
-      - time make -j $NCPUS
+      ALLOW_FAILURE_ARCHS: "nvhpc|llvm"
 
-test:rhel-9-graniterapids-64_inteloneapi-2025.1.0:
-   variables:
-      ECCI_ARCH : rhel-9-graniterapids-64_inteloneapi-2025.1.0
-   stage: test
-   tags:
-      - concurrent
-   needs:
-      - build:rhel-9-graniterapids-64_inteloneapi-2025.1.0
-   script:
-      - set +e
-      - . r.load.dot ${ECCI_ENV}/rhel-9-graniterapids-64@inteloneapi-2025.1.0
-      - . r.load.dot ${ECCI_PROCESS_SSM}/libs /fs/ssm/main/opt/hdf5-netcdf4/parallel/intelmpi-2025.1.0/alllib/inteloneapi-2025.1.0/01 /fs/ssm/eccc/mrd/rpn/libs/masters/udunits2-gnu-11.4.1_2.2.28_rhel-9-amd64-64
-      - set -e
-      - cd ${PIPELINE_SUBDIR}/build_${ECCI_ARCH}
-      - make check
-   allow_failure: true
-
-package:rhel-9-graniterapids-64_inteloneapi-2025.1.0:
-   variables:
-      ECCI_ARCH : rhel-9-graniterapids-64_inteloneapi-2025.1.0
-   stage: package
-   tags:
-      - concurrent
-   needs:
-     - build:rhel-9-graniterapids-64_inteloneapi-2025.1.0
-   environment:
-      name: testing
-   script:
-      - set +e
-      - . r.load.dot ${ECCI_ENV}/rhel-9-graniterapids-64@inteloneapi-2025.1.0
-      - set -e
-      - cd ${PIPELINE_SUBDIR}/build_${ECCI_ARCH}
-      - make package
-      - ~/ci-admin-bundle/bin/ci-package-ssm.sh package ${ECCI_PROCESS}
-
-# #----- ubuntu-22.04-amd64_inteloneapi-2023.2.0
-
-# build:ubuntu-22.04-amd64_inteloneapi-2023.2.0:
-#    variables:
-#       ORD_SOUMET_MACH    : gpsc7
-#       ORD_SOUMET_IMAGE   : registry.maze.science.gc.ca/ssc-hpcs/generic-job:ubuntu22.04
-#       ORD_SOUMET_PROJECT : eccc_mrd
-#    stage: build
-#    tags:
-#       - concurrent
-#    only:
-#      - master
-#      - dev
-#      - tags
-#    script:
-#       - set +e
-#       - . r.load.dot ${ECCI_ENV}/ubuntu-22.04-amd64-64@inteloneapi-2023.2.0
-#       - . r.load.dot ${ECCI_PROCESS_SSM}/libs /fs/ssm/main/opt/hdf5-netcdf4/serial/alllib/inteloneapi-2023.2.0/01 /fs/ssm/eccc/mrd/rpn/libs/masters/udunits2-inteloneapi-2023.2.0_2.2.28_ubuntu-22.04-amd64-64
-#       - set -e
-#       - mkdir -pv ${PIPELINE_SUBDIR}/build_ubuntu-22.04-amd64_inteloneapi-2023.2.0
-#       - SRC_DIR=$(pwd)
-#       - cd ${PIPELINE_SUBDIR}/build_ubuntu-22.04-amd64_inteloneapi-2023.2.0
-#       - cmake ${SRC_DIR} -DNetCDF_ROOT=$(dirname $(dirname `which nc-config`))
-#       - time make -j $NCPUS
-
-# test:ubuntu-22.04-amd64_inteloneapi-2023.2.0:
-#    variables:
-#       ORD_SOUMET_MACH    : gpsc7
-#       ORD_SOUMET_IMAGE   : registry.maze.science.gc.ca/ssc-hpcs/generic-job:ubuntu22.04
-#       ORD_SOUMET_PROJECT : eccc_mrd
-#    stage: test
-#    tags:
-#       - concurrent
-#    only:
-#       - master
-#       - dev
-#       - tags
-#    dependencies:
-#       - build:ubuntu-22.04-amd64_inteloneapi-2023.2.0
-#    script:
-#       - set +e
-#       - . r.load.dot ${ECCI_ENV}/ubuntu-22.04-amd64-64@inteloneapi-2023.2.0
-#       - . r.load.dot ${ECCI_PROCESS_SSM}/libs
-#       - set -e
-#       - cd ${PIPELINE_SUBDIR}/build_ubuntu-22.04-amd64_inteloneapi-2023.2.0
-#       - make check
-      
-# package:ubuntu-22.04-amd64_inteloneapi-2023.2.0:
-#    variables:
-#       ORD_SOUMET_MACH    : gpsc7
-#       ORD_SOUMET_IMAGE   : registry.maze.science.gc.ca/ssc-hpcs/generic-job:ubuntu22.04
-#       ORD_SOUMET_PROJECT : eccc_mrd
-#    stage: package
-#    tags:
-#       - concurrent
-#    only:
-#       - master
-#       - dev
-#       - tags
-#       - schedules
-#    dependencies:
-#       - build:ubuntu-22.04-amd64_inteloneapi-2023.2.0
-#    environment:
-#       name: testing
-#    script:
-#       - set +e
-#       - . r.load.dot ${ECCI_ENV}/ubuntu-22.04-amd64-64@inteloneapi-2023.2.0
-#       - set -e
-#       - cd ${PIPELINE_SUBDIR}/build_ubuntu-22.04-amd64_inteloneapi-2023.2.0
-#       - make package
-#       - ~/ci-admin-bundle/bin/ci-package-ssm.sh package ${ECCI_PROCESS}
+include:
+   - project: 'RPN-SI/ci-admin'
+     ref: dev
+     file: '/ci/.gitlab-ci-config.yml'
 
 deploy:staging:
    stage: deploy
