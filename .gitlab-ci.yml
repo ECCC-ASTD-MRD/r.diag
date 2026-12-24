@@ -11,7 +11,7 @@ variables:
       - export NetCDF_ROOT=$(dirname $(dirname `command -v nc-config`))
 
    variables:
-      ALLOW_FAILURE_ARCHS: "nvhpc|llvm|aocc|gnu"
+      ALLOW_FAILURE_ARCHS: "/nvhpc|llvm|aocc|gnu/"
 
 include:
    - project: 'RPN-SI/ci-admin'
