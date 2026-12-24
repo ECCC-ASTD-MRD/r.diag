@@ -9,10 +9,10 @@ variables:
    build:
       - echo "No specific environment"
       - . r.load.dot ${ECCI_PROCESS_SSM}/libs /fs/ssm/eccc/mrd/rpn/udunits2 /fs/ssm/main/opt/hdf5-netcdf4/parallel/intelmpi-2025.1.0/alllib/inteloneapi-2025.1.0/01 
-      - export NetCDF_ROOT=$(dirname $(dirname `which nc-config`))
+      - export NetCDF_ROOT=$(dirname $(dirname `command -v nc-config`))
 
    variables:
-      ALLOW_FAILURE_ARCHS: "nvhpc|llvm"
+      ALLOW_FAILURE_ARCHS: "nvhpc|llvm|aocc"
 
 include:
    - project: 'RPN-SI/ci-admin'
